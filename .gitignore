@@ -1,0 +1,60 @@
+﻿# ============================================
+# Keil MDK-ARM Build Outputs
+# ============================================
+
+# Object/dependency/cross-reference files
+MDK-ARM/**/*.o
+MDK-ARM/**/*.d
+MDK-ARM/**/*.crf
+MDK-ARM/**/*.dep
+
+# Executable and binary outputs
+MDK-ARM/**/*.axf
+MDK-ARM/**/*.hex
+MDK-ARM/**/*.bin
+MDK-ARM/**/*.map
+MDK-ARM/**/*.lnp
+MDK-ARM/**/*.htm
+MDK-ARM/**/*.build_log.htm
+
+# Listing files
+MDK-ARM/**/*.lst
+
+# Keil MDK per-user settings and generated folders
+MDK-ARM/DebugConfig/
+MDK-ARM/*.uvguix.*
+MDK-ARM/*.uvoptx
+MDK-ARM/**/Objects/
+MDK-ARM/**/Listings/
+
+# Keil RTE generated files
+MDK-ARM/RTE/
+
+# Utility output files
+MDK-ARM/_group_debug.txt
+
+# ============================================
+# VS Code (user-specific settings and logs)
+# ============================================
+.vscode/
+MDK-ARM/.vscode/
+
+# ============================================
+# Nested Git repository in MDK-ARM
+# ============================================
+MDK-ARM/.git/
+
+# ============================================
+# IDE / Editor
+# ============================================
+.idea/
+*.swp
+*.swo
+*~
+
+# ============================================
+# OS metadata files
+# ============================================
+.DS_Store
+Thumbs.db
+Desktop.ini
