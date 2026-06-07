@@ -1,4 +1,4 @@
-﻿/**
+/**
   ******************************************************************************
   * @file    ir_midea.c
   * @brief   Midea AC IR protocol (RN02A/BG(X) variant)
@@ -39,26 +39,10 @@ const uint64_t kMideaACQuietOff      = 0xA213FFFFFF6FULL;
 /* Private function prototypes -----------------------------------------------*/
 
 /** @brief -----------------------------------------------**/
-static uint8_t ReverseBits(uint8_t x)
-{
-    /*  US Patent 5,200,919  */
-    x = ((x & 0x55) << 1) | ((x >> 1) & 0x55);
-    x = ((x & 0x33) << 2) | ((x >> 2) & 0x33);
-    x = ((x & 0x0F) << 4) | ((x >> 4) & 0x0F);
-    return x;
-}
  
 /** @brief func */
- static uint8_t CelsiusToFahrenheit(uint8_t c)
- {
-     return (uint8_t)((uint16_t)c * 9U / 5U + 32U);
- }
  
 /** @brief c) */
- static uint8_t FahrenheitToCelsius(uint8_t f)
- {
-     return (uint8_t)(((uint16_t)f - 32U) * 5U / 9U);
- }
 
 /* Exported functions --------------------------------------------------------*/
 
@@ -71,19 +55,10 @@ void IR_MideaAC_Init(IR_MideaAC_t *ac)
     if (ac == NULL) return;
 
     ac->checksum          = 0;
-
-
-
-
-
     ac->temp              = 25;
-  
-
     ac->mode              = MIDEA_MODE_AUTO;
     ac->fan               = MIDEA_FAN_AUTO;
     ac->sleep             = false;
-
-
     ac->msg_type          = MIDEA_TYPE_COMMAND;
     ac->header            = 0x14;   /* 0b10100 */
 }
@@ -191,20 +166,31 @@ uint64_t IR_MideaAC_Encode(const IR_MideaAC_t *ac)
 
     /* ===  3 (bits 31:24) === */
         /* byte3: RN02A/BG(X) Special encoding - bit7 = mode (0=Cool, 1=Auto) */
-    uint8_t byte3 = 0x3F;
-    byte3 |= ((ac->mode == MIDEA_MODE_AUTO) ? 1U : 0U) << 7;
-
-    /* byte2: bit7 = fan (0=Auto, 1=High), bit6 = ON indicator */
-    uint8_t byte2 = 0x40;
-    byte2 |= ((ac->fan == MIDEA_FAN_HIGH) ? 1U : 0U) << 7;
-
-    /* byte1: temperature encoding (from 8 captured data points) */
+    /* byte3/byte2: fan speed encoding (verified by 12 captures) */
+    uint8_t byte3, byte2;
+    if (ac->mode == MIDEA_MODE_AUTO || ac->mode == MIDEA_MODE_DRY) {
+        byte3 = 0x1F; byte2 = 0xE0;
+    } else {
+        switch (ac->fan) {
+            case MIDEA_FAN_AUTO: byte3 = 0xBF; byte2 = 0x40; break;
+            case MIDEA_FAN_LOW:  byte3 = 0x9F; byte2 = 0x60; break;
+            case MIDEA_FAN_MED:  byte3 = 0x5F; byte2 = 0xA0; break;
+            case MIDEA_FAN_HIGH: byte3 = 0x3F; byte2 = 0xC0; break;
+        }
+    }
+ 
+    /* byte1: temperature encoding (from 14 captured data points) */
     static const uint8_t temp_lookup[14] = {
-        0x70, 0x70, 0x70, 0x70, 0x70, 0x70, 0x50,
-        0x40, 0xC0, 0xD0, 0x90, 0x90, 0x90, 0x90
+        0x00, 0x10, 0x30, 0x20, 0x60, 0x70, 0x50,
+        0x40, 0xC0, 0xD0, 0x90, 0x80, 0xB0, 0xA0
     };
     uint8_t idx = (ac->temp < 17) ? 0 : ((ac->temp > 30) ? 13 : (ac->temp - 17));
     uint8_t byte1 = temp_lookup[idx];
+    /* Mode byte1 adjustment (verified by captured data) */
+    if (ac->mode == MIDEA_MODE_AUTO) { byte1 = byte1 | 0x08; }
+    else if (ac->mode == MIDEA_MODE_DRY) { byte1 = byte1 | 0x04; }
+    else if (ac->mode == MIDEA_MODE_HEAT) { byte1 = byte1 | 0x0C; }
+    else if (ac->mode == MIDEA_MODE_FAN) { byte1 = 0xE4; }
 
     /*  48-bit MSB  */
     /* state = byte5 << 40 | byte4 << 32 | byte3 << 24 | byte2 << 16 | byte1 << 8 | byte0 */
@@ -293,7 +279,6 @@ void IR_MideaAC_SendSpecial(uint64_t special_cmd, uint16_t repeat)
 {
     IR_MideaAC_Send(special_cmd, repeat);
 }
-
 
 
 

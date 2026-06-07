@@ -121,7 +121,7 @@ int main(void)
             IR_MideaAC_SetPower(&ac, true);
             IR_MideaAC_SetMode(&ac, MIDEA_MODE_AUTO);
             IR_MideaAC_SetFan(&ac, MIDEA_FAN_AUTO);
-            IR_MideaAC_SetTemp(&ac, 25);
+            IR_MideaAC_SetTemp(&ac, 28);
             {
                 uint64_t dbg_state = IR_MideaAC_Encode(&ac);
                 printf("TX State: %012llX\r\n", dbg_state);

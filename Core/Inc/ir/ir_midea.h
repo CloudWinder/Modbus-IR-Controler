@@ -106,7 +106,7 @@ typedef struct {
     /* === 字节 0：校验和（自动计算） === */
     uint8_t checksum;
 
-    /* === 字节 1：传感器温度 / 开定时�?=== */
+    /* === 字节 1：传感器温度 / 开定时=== */
     uint8_t sensor_temp;        /**< 传感器温度（℃） */
     bool    disable_sensor;     /**< true=禁用传感�?*/
 
@@ -116,7 +116,7 @@ typedef struct {
 
     /* === 字节 3：温�?=== */
     uint8_t temp;               /**< 目标温度（摄氏度�?7-30�?*/
-    bool    use_fahrenheit;     /**< true=华氏�?*/
+
 
     /* === 字节 4：模�?& 风扇 & 功能 === */
     uint8_t mode;               /**< IR_MideaMode_t */
