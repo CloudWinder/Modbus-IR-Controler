@@ -1,4 +1,4 @@
-/**
+﻿/**
   ******************************************************************************
   * @file    ir_midea.c
   * @brief   Midea AC IR protocol (RN02A/BG(X) variant)
@@ -26,8 +26,7 @@
 #define MIDEA_CODE_24C_COOLHIGH 0xB24D3FC040BFULL
 
 /** @brief func */
-  *         -  48bit
-  */
+
 const uint64_t kMideaACToggleSwingV  = 0xA202FFFFFF7EULL;  /**< RN02A/BG(X)  KAYSUN  */
 const uint64_t kMideaACToggleEcono   = 0xA202FFFFFF7EULL;
 const uint64_t kMideaACToggleLight   = 0xA208FFFFFF75ULL;
@@ -39,7 +38,7 @@ const uint64_t kMideaACQuietOff      = 0xA213FFFFFF6FULL;
 
 /* Private function prototypes -----------------------------------------------*/
 
-/** @brief -----------------------------------------------*/ */
+/** @brief -----------------------------------------------**/
 static uint8_t ReverseBits(uint8_t x)
 {
     /*  US Patent 5,200,919  */
@@ -63,10 +62,10 @@ static uint8_t ReverseBits(uint8_t x)
 
 /* Exported functions --------------------------------------------------------*/
 
-/** @brief IR_MideaAC_Init */
-  *         Power On, Mode Auto, Fan Auto, Temp 25
-  * @param  ac   Parameter description
-  */
+/**
+ * @brief  IR_MideaAC_Init — 初始化空调状态（开机、自动、25C）
+ * @param  ac   状态结构体指针
+ */
 void IR_MideaAC_Init(IR_MideaAC_t *ac)
 {
     if (ac == NULL) return;
@@ -171,18 +170,12 @@ bool IR_MideaAC_GetSleep(const IR_MideaAC_t *ac)
     return (ac) ? ac->sleep : false;
 }
 
-/** @brief func */
-  * LSB  MSB  7
-  *   Byte 5: [Header(5)[Type(3)          bits 47:40
-  *   Byte 4: [Power(1)[Sleep(1)[0[Fan(2)[Mode(3)   bits 39:32
-  *   Byte 3: [0[0[useF(1)[Temp(5)      bits 31:24
-  *   Byte 2: [0[BeepD(1)[OffTimer(6)[0  bits 23:16
-  *   Byte 1: [0[disableS(1)[SensorTemp(7)  bits 15:8
-  *   Byte 0: [Checksum(8)                  bits 7:0
-  *
-  * @param  ac   Parameter description
-  * @retval Return value
-  */
+/**
+ * @brief  IR_MideaAC_Encode — 将状态编码为 48bit 协议帧
+ *
+ * @param  ac   状态结构体指针
+ * @retval 48-bit 编码值
+ */
 uint64_t IR_MideaAC_Encode(const IR_MideaAC_t *ac)
 {
     if (ac == NULL) return 0;
@@ -206,12 +199,12 @@ uint64_t IR_MideaAC_Encode(const IR_MideaAC_t *ac)
     byte2 |= ((ac->fan == MIDEA_FAN_HIGH) ? 1U : 0U) << 7;
 
     /* byte1: temperature encoding (from 8 captured data points) */
-    static const uint8_t temp_lookup[14 = {
+    static const uint8_t temp_lookup[14] = {
         0x70, 0x70, 0x70, 0x70, 0x70, 0x70, 0x50,
         0x40, 0xC0, 0xD0, 0x90, 0x90, 0x90, 0x90
     };
     uint8_t idx = (ac->temp < 17) ? 0 : ((ac->temp > 30) ? 13 : (ac->temp - 17));
-    uint8_t byte1 = temp_lookup[idx;
+    uint8_t byte1 = temp_lookup[idx];
 
     /*  48-bit MSB  */
     /* state = byte5 << 40 | byte4 << 32 | byte3 << 24 | byte2 << 16 | byte1 << 8 | byte0 */
@@ -229,36 +222,30 @@ uint64_t IR_MideaAC_Encode(const IR_MideaAC_t *ac)
     return state;
 }
 
-/** @brief func */
-  *  IR_MideaAC::calcChecksum
-  *   1.  state  1~5 0
-  *   2.
-  *   3.
-  *   4. sum = 256 - sum
-  *   5.  sum
-  *
-  * @param  state   Parameter description
-  * @retval Return value
-  */
+/**
+ * @brief  IR_MideaAC_CalcChecksum — 计算 Midea 校验和（RN02A/BG(X) 变体）
+ *         采用 XOR(byte1, byte2, byte3) 方式
+ * @param  state  48bit 状态值
+ * @retval 校验和字节
+ */
 uint8_t IR_MideaAC_CalcChecksum(uint64_t state)
 {
     /* RN02A/BG(X)  XOR(byte1, byte2, byte3)  */
     return (uint8_t)(((state >> 8) & 0xFF) ^ ((state >> 16) & 0xFF) ^ ((state >> 24) & 0xFF));
 }
 
-/** @brief func */
-  *  IRremoteESP8266 sendMidea
-  *   for repeat:
-  *     for phase = 0, 1:
-  *       HEADER: mark(MIDEA_HDR_MARK) + space(MIDEA_HDR_SPACE)
-  *       DATA:    8bit MSB  BIT_MARK + ONE/ZERO_SPACE
-  *       FOOTER: mark(MIDEA_BIT_MARK) + space(MIDEA_MIN_GAP)
- *       RN02A/BG(X)
-  *     gap(100ms)
-  *
-  * @param  state   Parameter description
-  * @param  repeat   Parameter description
-  */
+/**
+ * @brief  IR_MideaAC_Send — 发送 Midea 空调指令
+ *
+ * 等效 IRremoteESP8266 sendMidea。发送序列（每次重复）:
+ *   Phase 0,1: HDR_MARK + HDR_SPACE
+ *            + 6 bytes data (8bit MSB per byte)
+ *            + BIT_MARK + MIN_GAP
+ *   间隔: 100ms
+ *
+ * @param  state   48bit 编码值
+ * @param  repeat  重复次数（实际发送 = repeat+1）
+ */
 void IR_MideaAC_Send(uint64_t state, uint16_t repeat)
 {
     for (uint16_t r = 0; r <= repeat; r++)
