@@ -1,4 +1,4 @@
-﻿/* USER CODE BEGIN Header */
+/* USER CODE BEGIN Header */
 /**
   ******************************************************************************
   * @file           : main.c
@@ -93,6 +93,8 @@ int main(void)
   MX_TIM2_Init();
   MX_TIM3_Init();
   MX_USART1_UART_Init();
+  MX_TIM4_Init();
+  MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
   printf("=== Modbus IR Controller Started ===\r\n");
   IR_Core_Init();
@@ -102,96 +104,7 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-        KeyEvent evt;
-        static IR_MideaAC_t ac;
-
-        /* KEY1: three tests */
-        evt = Key_GetEvent(KEY_1);
-        switch (evt)
-        {
-        case EVENT_CLICK:
-            printf("KEY1: Power Off (hardcoded)\r\n");
-            IR_MideaAC_Send(0xB24D7B84E01FULL, 0);
-            printf("OK\r\n");
-            break;
-
-        case EVENT_DOUBLE_CLICK:
-            printf("KEY1: Auto 25C ON (via Encode)\r\n");
-            IR_MideaAC_Init(&ac);
-            IR_MideaAC_SetPower(&ac, true);
-            IR_MideaAC_SetMode(&ac, MIDEA_MODE_AUTO);
-            IR_MideaAC_SetFan(&ac, MIDEA_FAN_AUTO);
-            IR_MideaAC_SetTemp(&ac, 28);
-            {
-                uint64_t dbg_state = IR_MideaAC_Encode(&ac);
-                printf("TX State: %012llX\r\n", dbg_state);
-            }
-            IR_MideaAC_SendState(&ac, 0);
-            printf("OK\r\n");
-            break;
-
-        case EVENT_LONG_PRESS:
-            printf("KEY1: Cool 18C High (via Encode)\r\n");
-            IR_MideaAC_Init(&ac);
-            IR_MideaAC_SetPower(&ac, true);
-            IR_MideaAC_SetMode(&ac, MIDEA_MODE_COOL);
-            IR_MideaAC_SetFan(&ac, MIDEA_FAN_HIGH);
-            IR_MideaAC_SetTemp(&ac, 18);
-            {
-                uint64_t dbg_state = IR_MideaAC_Encode(&ac);
-                printf("TX State: %012llX\r\n", dbg_state);
-            }
-            IR_MideaAC_SendState(&ac, 0);
-            printf("OK\r\n");
-            break;
-
-        default:
-            break;
-        }
-
-                /* KEY2: raw replay */
-        evt = Key_GetEvent(KEY_2);
-          if (evt == EVENT_CLICK)
-          {
-              printf("KEY2: Capture replay (199 items)\r\n");
-              IR_Mark(4527); IR_Space(4274);
-              IR_Mark(668); IR_Space(1543); IR_Mark(661); IR_Space(458); IR_Mark(662); IR_Space(1549);
-              IR_Mark(626); IR_Space(1584); IR_Mark(623); IR_Space(499); IR_Mark(618); IR_Space(523);
-              IR_Mark(571); IR_Space(1640); IR_Mark(567); IR_Space(554); IR_Mark(566); IR_Space(554);
-              IR_Mark(565); IR_Space(1646); IR_Mark(565); IR_Space(555); IR_Mark(564); IR_Space(556);
-              IR_Mark(564); IR_Space(1647); IR_Mark(564); IR_Space(1645); IR_Mark(564); IR_Space(556);
-              IR_Mark(563); IR_Space(1648); IR_Mark(563); IR_Space(557); IR_Mark(564); IR_Space(556);
-              IR_Mark(563); IR_Space(1647); IR_Mark(563); IR_Space(1647); IR_Mark(563); IR_Space(1647);
-              IR_Mark(563); IR_Space(1647); IR_Mark(563); IR_Space(1647); IR_Mark(563); IR_Space(1647);
-              IR_Mark(563); IR_Space(1647); IR_Mark(562); IR_Space(1648); IR_Mark(563); IR_Space(558);
-              IR_Mark(562); IR_Space(558); IR_Mark(562); IR_Space(558); IR_Mark(562); IR_Space(558);
-              IR_Mark(562); IR_Space(558); IR_Mark(561); IR_Space(559); IR_Mark(562); IR_Space(559);
-              IR_Mark(560); IR_Space(1649); IR_Mark(563); IR_Space(558); IR_Mark(561); IR_Space(1672);
-              IR_Mark(537); IR_Space(583); IR_Mark(537); IR_Space(583); IR_Mark(538); IR_Space(582);
-              IR_Mark(538); IR_Space(582); IR_Mark(538); IR_Space(1672); IR_Mark(538); IR_Space(582);
-              IR_Mark(537); IR_Space(1673); IR_Mark(537); IR_Space(584); IR_Mark(537); IR_Space(1673);
-              IR_Mark(536); IR_Space(1673); IR_Mark(537); IR_Space(1674); IR_Mark(537); IR_Space(1673);
-              IR_Mark(536); IR_Space(5324);
-              IR_Mark(4364); IR_Space(4436);
-              IR_Mark(512); IR_Space(1698); IR_Mark(536); IR_Space(584); IR_Mark(514); IR_Space(1696);
-              IR_Mark(512); IR_Space(1698); IR_Mark(512); IR_Space(609); IR_Mark(512); IR_Space(608);
-              IR_Mark(511); IR_Space(1699); IR_Mark(511); IR_Space(609); IR_Mark(511); IR_Space(609);
-              IR_Mark(511); IR_Space(1699); IR_Mark(511); IR_Space(609); IR_Mark(511); IR_Space(609);
-              IR_Mark(511); IR_Space(1699); IR_Mark(511); IR_Space(1699); IR_Mark(510); IR_Space(610);
-              IR_Mark(511); IR_Space(1700); IR_Mark(510); IR_Space(609); IR_Mark(511); IR_Space(610);
-              IR_Mark(510); IR_Space(1700); IR_Mark(510); IR_Space(1699); IR_Mark(511); IR_Space(1699);
-              IR_Mark(511); IR_Space(1700); IR_Mark(510); IR_Space(1700); IR_Mark(510); IR_Space(1700);
-              IR_Mark(510); IR_Space(1700); IR_Mark(510); IR_Space(1700); IR_Mark(510); IR_Space(610);
-              IR_Mark(509); IR_Space(612); IR_Mark(509); IR_Space(610); IR_Mark(510); IR_Space(610);
-              IR_Mark(511); IR_Space(610); IR_Mark(509); IR_Space(611); IR_Mark(509); IR_Space(611);
-              IR_Mark(510); IR_Space(1700); IR_Mark(510); IR_Space(610); IR_Mark(509); IR_Space(1701);
-              IR_Mark(509); IR_Space(611); IR_Mark(509); IR_Space(611); IR_Mark(509); IR_Space(611);
-              IR_Mark(509); IR_Space(612); IR_Mark(508); IR_Space(1702); IR_Mark(508); IR_Space(612);
-              IR_Mark(508); IR_Space(1702); IR_Mark(507); IR_Space(637); IR_Mark(483); IR_Space(1728);
-              IR_Mark(483); IR_Space(1703); IR_Mark(506); IR_Space(1728); IR_Mark(483); IR_Space(1727);
-              IR_Mark(483);  /* item 198: final mark (no matching space) */
-              printf("OK\r\n");
-          }
+    /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
   }
@@ -241,6 +154,10 @@ void SystemClock_Config(void)
 
 /* USER CODE END 4 */
 
+/**
+  * @brief  This function is executed in case of error occurrence.
+  * @retval None
+  */
 void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
@@ -249,14 +166,17 @@ void Error_Handler(void)
   while (1) { }
   /* USER CODE END Error_Handler_Debug */
 }
-
 #ifdef USE_FULL_ASSERT
+/**
+  * @brief  Reports the name of the source file and the source line number
+  *         where the assert_param error has occurred.
+  * @param  file: pointer to the source file name
+  * @param  line: assert_param error line source number
+  * @retval None
+  */
 void assert_failed(uint8_t *file, uint32_t line)
 {
   /* USER CODE BEGIN 6 */
   /* USER CODE END 6 */
 }
-#endif
-
-
-
+#endif /* USE_FULL_ASSERT */
