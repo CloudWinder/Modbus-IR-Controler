@@ -22,7 +22,10 @@
 #include "stm32f1xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "port.h"
+void prvvUART2RxISR(void);
+void prvvUART2TxISR(void);
+void prvvTIM4TimerISR(void);
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -207,9 +210,8 @@ void SysTick_Handler(void)
 void TIM4_IRQHandler(void)
 {
   /* USER CODE BEGIN TIM4_IRQn 0 */
-
+  prvvTIM4TimerISR();
   /* USER CODE END TIM4_IRQn 0 */
-  HAL_TIM_IRQHandler(&htim4);
   /* USER CODE BEGIN TIM4_IRQn 1 */
 
   /* USER CODE END TIM4_IRQn 1 */
@@ -235,9 +237,26 @@ void USART1_IRQHandler(void)
 void USART2_IRQHandler(void)
 {
   /* USER CODE BEGIN USART2_IRQn 0 */
+  uint32_t status = USART2->SR;
 
+  if (status & USART_SR_RXNE)
+  {
+      prvvUART2RxISR();
+      return;
+  }
+
+  if ((status & USART_SR_TXE) && (USART2->CR1 & USART_CR1_TXEIE))
+  {
+      prvvUART2TxISR();
+      return;
+  }
+
+  if (status & (USART_SR_ORE | USART_SR_FE | USART_SR_NE))
+  {
+      (void)USART2->SR;
+      (void)USART2->DR;
+  }
   /* USER CODE END USART2_IRQn 0 */
-  HAL_UART_IRQHandler(&huart2);
   /* USER CODE BEGIN USART2_IRQn 1 */
 
   /* USER CODE END USART2_IRQn 1 */

@@ -27,6 +27,7 @@
 #include "key.h"
 #include "ir/ir_core.h"
 #include "ir/ir_midea.h"
+#include "mb.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -98,12 +99,15 @@ int main(void)
   /* USER CODE BEGIN 2 */
   printf("=== Modbus IR Controller Started ===\r\n");
   IR_Core_Init();
+  eMBInit( MB_RTU, 0x01, 2, 9600, MB_PAR_NONE );
+  eMBEnable();
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    eMBPoll();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

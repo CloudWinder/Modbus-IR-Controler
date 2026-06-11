@@ -59,6 +59,8 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define Key_2_Pin GPIO_PIN_13
 #define Key_2_GPIO_Port GPIOC
+#define RS485_EN_Pin GPIO_PIN_2
+#define RS485_EN_GPIO_Port GPIOC
 #define Key_1_Pin GPIO_PIN_0
 #define Key_1_GPIO_Port GPIOA
 
