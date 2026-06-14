@@ -1,4 +1,4 @@
-/*
+﻿/*
  * FreeModbus Libary: STM32F103 (STM32Cube HAL) Port
  * Adapted from MSP430 port for Modbus IR Controller project
  *
@@ -94,29 +94,41 @@ vMBPortSerialEnable( BOOL xRxEnable, BOOL xTxEnable )
 
     if ( xTxEnable )
     {
-        /*
-         * Enable transmitter:
-         *   1) Set RS485 DE high (driver enabled)
-         *   2) Enable TXE interrupt
-         *
-         * The TXE flag is already set (DR empty), so the interrupt
-         * fires immediately. In the ISR, prvvUART2TxISR() calls
-         * pxMBFrameCBTransmitterEmpty(), which sends the first byte
-         * (STATE_TX_START in mbrtu.c).
-         */
         MB_USART->CR1 |= MB_USART_CR1_TXEIE;
-    }
-    else
-    {
-        MB_USART->CR1 &= ~MB_USART_CR1_TXEIE;
-    }
-    
-    if ( xTxEnable )
-    {
+
+        /* Set RS485 to TX mode BEFORE enabling TXE interrupt.
+         * This ensures the transceiver is driving before any byte
+         * reaches the wire (the TXE flag is already set when DR is
+         * empty, so the ISR fires almost immediately).
+         */
         MB_RS485_TX_ENABLE();
     }
     else
     {
+        MB_USART->CR1 &= ~MB_USART_CR1_TXEIE;
+
+        /* ----------------------------------------------------------------
+         * FIX: Wait for Transmission Complete before switching to RX mode
+         *
+         * The TXE interrupt fires when the data register (DR) is empty,
+         * meaning the byte has been moved to the shift register.  However,
+         * the byte is still being shifted out on the wire — the last stop
+         * bit has NOT yet been sent.
+         *
+         * If we switch RS485 to RX mode (driver disabled) at this point,
+         * the tail of the last byte is electrically truncated on the bus,
+         * causing the master to receive a short/corrupted frame.
+         *
+         * The TC flag is set by hardware only after the shift register
+         * empties AND the last stop bit has been sent.  Spin-wait for it.
+         *
+         * At 9600 baud (11 bits/byte) the wait is ~1.15 ms per byte —
+         * acceptable in this ISR context.
+         * -------------------------------------------------------------- */
+        while ( !( MB_USART->SR & USART_SR_TC ) )
+        {
+        }
+
         MB_RS485_RX_ENABLE();
     }
 

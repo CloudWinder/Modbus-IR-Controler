@@ -1,11 +1,11 @@
-/*
+﻿/*
  * modbus_app.c - FreeModbus Application Layer Callbacks
  *
  * Holding register map for AC IR Controller:
- *   0x0000  AC_BRAND   R/W   Brand selection (0=Midea)
- *   0x0001  AC_CTRL    R/W   Control word (bit-packed)
- *   0x0002  AC_TEMP    R/W   Target temperature (16~30)
- *   0x0003  AC_SEND     W    Write 1 to trigger IR send
+ *   0x0001  AC_BRAND   R/W   Brand selection (0=Midea)
+ *   0x0002  AC_CTRL    R/W   Control word (bit-packed)
+ *   0x0003  AC_TEMP    R/W   Target temperature (16~30)
+ *   0x0004  AC_SEND     W    Write 1 to trigger IR send
  *
  * Strategy: config-first, then trigger.
  * Master writes AC_CTRL + AC_TEMP, then writes AC_SEND=1
@@ -17,10 +17,10 @@
 #include "ir/ir_midea.h"
 
 /* ----------------------- Register address defines -------------------------*/
-#define REG_AC_BRAND                    ((USHORT)0x0000)
-#define REG_AC_CTRL                     ((USHORT)0x0001)
-#define REG_AC_TEMP                     ((USHORT)0x0002)
-#define REG_AC_SEND                     ((USHORT)0x0003)
+#define REG_AC_BRAND                    ((USHORT)0x0001)
+#define REG_AC_CTRL                     ((USHORT)0x0002)
+#define REG_AC_TEMP                     ((USHORT)0x0003)
+#define REG_AC_SEND                     ((USHORT)0x0004)
 
 /* ----------------------- AC_CTRL bit field masks --------------------------*/
 #define CTRL_POWER                      ((USHORT)0x0001)  /* bit0  */
@@ -75,6 +75,9 @@ eMBRegHoldingCB( UCHAR * pucRegBuffer, USHORT usAddress,
 
             case REG_AC_SEND:
             {
+                /* Only trigger IR send on non-zero write */
+                if ( usValue != 0 )
+                {
                 switch ( usRegAC_BRAND )
                 {
                 case 0:  /* Midea */
@@ -102,6 +105,7 @@ eMBRegHoldingCB( UCHAR * pucRegBuffer, USHORT usAddress,
                     /* Unknown brand: do nothing */
                     break;
                 }
+                }  /* close if (usValue != 0) */
                 break;
             }
 
